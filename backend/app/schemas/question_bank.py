@@ -197,3 +197,64 @@ class RubricInfo(BaseModel):
     score_scale: ScaleInfo | None = None
     rubric_keys: dict[str, RubricKeyInfo] = {}
     problem: str | None = None
+
+
+# ---------------------------------------------------------------- rubric editor (final-stage milestone)
+MAX_RUBRIC_SOURCE_CHARS = 262_144
+
+
+class RubricValidateRequest(_Request):
+    source: str = Field(max_length=MAX_RUBRIC_SOURCE_CHARS)
+    expected_name: str | None = Field(default=None, pattern=RUBRIC_NAME_RE.pattern)
+
+
+class RubricCreateRequest(_Request):
+    name: str = Field(pattern=RUBRIC_NAME_RE.pattern)
+    source: str = Field(max_length=MAX_RUBRIC_SOURCE_CHARS)
+
+
+class RubricUpdateRequest(_Request):
+    source: str = Field(max_length=MAX_RUBRIC_SOURCE_CHARS)
+
+
+class RubricCriterionDetail(BaseModel):
+    key: str
+    name: str
+    description: str
+    weight: float
+    band_count: int
+
+
+class RubricKeyDetail(BaseModel):
+    description: str
+    weight_total: float
+    criteria: list[RubricCriterionDetail]
+
+
+class RubricUsage(BaseModel):
+    interviews: int
+    sessions: int
+
+
+class RubricValidation(BaseModel):
+    """Result of validating YAML text with the real loader. `problems` are short 'location: message' lines."""
+
+    valid: bool
+    problems: list[str] = []
+    name: str | None = None
+    version: int | None = None
+    description: str | None = None
+    score_scale: ScaleInfo | None = None
+    rubric_keys: dict[str, RubricKeyDetail] = {}
+
+
+class RubricSource(RubricValidation):
+    """A stored rubric: its YAML text plus its validation result and (when known) which interviews use it."""
+
+    source: str
+    usage: RubricUsage | None = None
+    editing_enabled: bool = True
+
+
+class ManagedInterviewSummary(InterviewDetail):
+    session_count: int = 0
