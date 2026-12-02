@@ -119,6 +119,7 @@ export function DashboardPage({ createApi = createDashboardApi, searchDelayMs = 
   return (
     <>
       <BrandHeader>
+        <a className="btn btn-header" href="#/setup">Interview setup</a>
         {api && <button type="button" className="btn btn-header" onClick={() => signOut(null)}>Sign out</button>}
       </BrandHeader>
       <main className="page dash-page">
