@@ -160,7 +160,12 @@ export function makeSession(overrides: Partial<SessionView> = {}): SessionView {
   };
 }
 
-export function createFakeApi(overrides: Partial<InterviewApi> = {}) {
+/**
+ * The default doubles. They are built in their own function so `FakeApi` keeps the exact `vi.fn` mock types.
+ * (Spreading a `Partial<InterviewApi>` over them widened each member to `Mock | plainFunction`, which removed
+ * `.mock`, `.mockRejectedValueOnce` etc. from the type: TS2339 in App.test.tsx.)
+ */
+function defaultFakeApi() {
   return {
     listInterviews: vi.fn(async () => [INTERVIEW]),
     startSession: vi.fn(async (_input: StartSessionInput) => makeSession()),
@@ -179,8 +184,14 @@ export function createFakeApi(overrides: Partial<InterviewApi> = {}) {
     retryTranscription: vi.fn(async (_sessionId: string, responseId: string): Promise<Transcription> =>
       makeTranscription({ response_id: responseId, status: "pending" })),
     completeSession: vi.fn(async (id: string) => ({ session_id: id, status: "submitted" })),
-    ...overrides,
   };
+}
+
+export type FakeApi = ReturnType<typeof defaultFakeApi>;
+
+/** An `InterviewApi` made of mocks. Overrides must themselves be mocks, so every member stays a typed `vi.fn`. */
+export function createFakeApi(overrides: Partial<FakeApi> = {}): FakeApi {
+  return { ...defaultFakeApi(), ...overrides } satisfies InterviewApi;
 }
 
 export function makeTranscription(overrides: Partial<Transcription> = {}): Transcription {
