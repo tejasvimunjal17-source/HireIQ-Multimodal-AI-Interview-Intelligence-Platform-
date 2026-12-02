@@ -19,7 +19,7 @@ BASE = {"DATABASE_URL": "sqlite://", "SECRET_KEY": "x" * 48}
 CLEARED = (
     "ENVIRONMENT", "TRANSCRIPTION_PROVIDER", "OPENAI_API_KEY", "GEMINI_API_KEY", "EVALUATION_PROVIDER",
     "EVALUATION_MODEL", "EVALUATION_TIMEOUT_SECONDS", "EVALUATION_MAX_RETRIES",
-    "EVALUATION_RETRY_BACKOFF_SECONDS", "RUBRICS_DIR",
+    "EVALUATION_RETRY_BACKOFF_SECONDS", "RUBRICS_DIR", "RUBRIC_EDITING_ENABLED",
 )
 
 
@@ -174,3 +174,8 @@ def test_compose_passes_evaluation_settings_to_backend_and_worker():
                     "EVALUATION_MAX_RETRIES", "EVALUATION_RETRY_BACKOFF_SECONDS"):
             assert key in env, f"{key} missing for {service}"
         assert "sk-" not in str(env)
+
+
+def test_rubric_editing_flag_defaults_on_and_can_be_switched_off(monkeypatch):
+    assert make(monkeypatch).rubric_editing_enabled is True
+    assert make(monkeypatch, RUBRIC_EDITING_ENABLED="false").rubric_editing_enabled is False
