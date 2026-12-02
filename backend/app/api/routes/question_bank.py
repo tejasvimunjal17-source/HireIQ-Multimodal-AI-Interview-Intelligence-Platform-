@@ -15,7 +15,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.schemas.health import ErrorResponse
 from app.schemas.question_bank import (
-    ActivationRequest, DifficultyName, InterviewCreate, InterviewDetail, InterviewSummary, QuestionBankItem, QuestionBankPage,
+    ActivationRequest, DifficultyName, InterviewCreate, InterviewDetail, ManagedInterviewSummary, QuestionBankItem, QuestionBankPage,
     QuestionCreate, QuestionTypeName, RubricCreateRequest, RubricInfo, RubricSource, RubricUpdateRequest, RubricValidateRequest,
     RubricValidation,
 )
@@ -77,7 +77,7 @@ def update_rubric(name: str, payload: RubricUpdateRequest, db: Session = Depends
         _raise(error)
 
 
-@router.get("/interviews", response_model=list[InterviewSummary])
+@router.get("/interviews", response_model=list[ManagedInterviewSummary])
 def list_interviews(db: Session = Depends(get_db)):
     """All interview templates (active and inactive) with question and session counts."""
     return service.list_interviews(db)
