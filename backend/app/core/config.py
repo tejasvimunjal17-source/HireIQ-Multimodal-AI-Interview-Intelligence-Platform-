@@ -73,6 +73,9 @@ class Settings(BaseSettings):
     evaluation_timeout_seconds: int = Field(default=60, ge=5, le=300)
     evaluation_max_retries: int = Field(default=3, ge=0, le=10)  # automatic Celery retries
     evaluation_retry_backoff_seconds: int = Field(default=5, ge=1, le=300)  # base delay, grows per retry
+    # Interviewer-facing rubric editing (create/update YAML files through the manager API). Needs a writable rubric folder.
+    # false = the rubric editor is read-only (view and validate only).
+    rubric_editing_enabled: bool = True
     # Folder with the YAML rubric files. Blank = the built-in backend/config/rubrics folder.
     rubrics_dir: str | None = None
 
