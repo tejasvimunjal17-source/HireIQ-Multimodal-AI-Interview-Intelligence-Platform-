@@ -452,3 +452,10 @@ Executed: `docker compose config -q` (valid); static env-variable and migration-
 Blocked: frontend typecheck/build/vitest (`TS2688` for `vite/client`; no `node_modules`, no network), Docker image builds and `compose up` (no daemon), PostgreSQL/Redis/Celery/Alembic execution, real Whisper/OpenAI/spaCy/VADER.
 Doc fixes found while verifying commands against the code: the completion button is "Finish interview"; the browser keeps only the session id in sessionStorage; Celery uses the default queue.
 Full details: `docs/FINAL_PROJECT_REPORT.md`.
+
+## Rubric configuration UI milestone
+
+**Status: implementation complete, awaiting independent approval. Gemini, audio cleanup, transcript review, security hardening and deployment NOT started.**
+
+Added: rubric editor/service backend (`app/services/rubrics/editor.py`, `app/services/rubric_service.py`), five token-protected routes, `RUBRIC_EDITING_ENABLED`, `rubrics_data` volume, `/#/setup` page (`SetupPage`, `RubricsPanel`, `InterviewsPanel`, `configApi`, `rubricEditor` utils), tests, docs. Repo repairs: restored `global.css` and `styles.test.ts` from the Day 10 archive; removed 36 one-byte stray `file` placeholders.
+Evidence and blockers: see the milestone report delivered with the ZIP.

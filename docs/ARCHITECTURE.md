@@ -287,7 +287,7 @@ flowchart LR
 | `core/config.py` | `evaluation_provider` (`mock`/`openai`), model, timeout, retries, back-off, `rubrics_dir`. Mock refused in production. API key reused from `OPENAI_API_KEY` (`SecretStr`, server only). |
 
 ## Design decisions
-- Scoring rules are data, not code, so interviewers can change them without a deployment (the Day 8 rubric UI will edit these files).
+- Scoring rules are data, not code, so interviewers can change them without a deployment (the Interview setup page, `/#/setup`, edits these files through the token-protected `/api/question-bank/rubrics` routes; see `docs/RUBRICS_AND_QUESTION_BANK.md` §6).
 - Invalid rubrics fail loudly at load time; weights are never rescaled, because a silent fix would change candidate scores without anyone noticing.
 - The loader has no database or web-framework imports, so a Celery worker can use it directly and tests run without services.
 - No new tables or migrations: the existing `Evaluation` model (`criteria_scores` JSON, `rubric_name`, `llm_provider`, `llm_model`) is reused in later phases.

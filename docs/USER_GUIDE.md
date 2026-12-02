@@ -53,8 +53,11 @@ In a session's detail press **Download PDF report**. The PDF contains the candid
 ### 13. Managing interviews and questions (Available through the API only)
 There is no screen for this. Hiring managers or administrators use the token-protected question-bank API (`/api/question-bank/...`, see `docs/RUBRICS_AND_QUESTION_BANK.md`): create an interview, add questions with category, difficulty and expected skills, activate it. New interviews start inactive; questions cannot be edited, deleted or added once candidates have started. Rubrics are YAML files edited on the server and checked with `python -m app.scripts.validate_rubrics`.
 
+### Configure rubrics and interviews (Available, manager token)
+Open `/#/setup` (or "Interview setup" in the dashboard header) and enter the manager token. *Rubrics*: pick a rubric to see its YAML, criteria and weights; press **Validate** to check changes without saving; **Create from copy** starts a new rubric from an existing one; **Create rubric** / **Save changes** store it. Saving an existing rubric needs a higher `version` number (the page offers "Set version to N+1"). *Interviews and questions*: create an interview on a valid rubric, add questions, then **Activate interview** (needs at least one question). Editing a rubric changes how later answers are scored. Details: `docs/RUBRICS_AND_QUESTION_BANK.md` §6.
+
 ## Not available
-Per-user logins and roles · e-mail notifications · audio upload of existing files · editing/deleting questions · a question-bank or rubric screen · Gemini evaluation · automatic hiring decisions · re-scoring after a rubric change · candidate data deletion tools · languages other than English for the NLP indicators.
+Per-user logins and roles · e-mail notifications · audio upload of existing files · editing/deleting questions · Gemini evaluation · automatic hiring decisions · re-scoring after a rubric change · candidate data deletion tools · languages other than English for the NLP indicators.
 
 ## If something looks wrong
 | You see | Meaning |

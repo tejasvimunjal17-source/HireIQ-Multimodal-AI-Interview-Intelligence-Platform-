@@ -35,4 +35,4 @@ Real speech recognition or real AI scoring (unless you configured and tested it)
 - *Is the score objective?* No. It depends on the model, the rubric text and the transcript quality; the bias review lists the risks.
 - *Where do candidate data go?* PostgreSQL (name, e-mail, transcript, scores). With OpenAI providers the audio and text are sent to OpenAI. There is no retention policy yet.
 - *Why a shared token?* The project has no user accounts; it protects the manager routes minimally and is documented as not production authentication.
-- *Can I add questions or a new rubric?* Yes: a YAML file validated by `python -m app.scripts.validate_rubrics`, and the token-protected question-bank API (no UI).
+- *Can I add questions or a new rubric?* Yes: a YAML file validated by `python -m app.scripts.validate_rubrics`, and, since the rubric-UI milestone, the **Interview setup** page (`/#/setup`, manager token) to view, validate, create and edit rubrics and to manage interviews and questions.

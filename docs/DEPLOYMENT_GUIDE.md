@@ -91,6 +91,8 @@ Do not edit historical migrations; add a new revision instead.
 | `/health/db` returns 503 | PostgreSQL unreachable or wrong URL; the response body names the failure class only. |
 | `relation "..." does not exist` | migrations not applied: `alembic upgrade head`. |
 
+**Rubric editing.** The setup page writes rubric files to `/app/config/rubrics`, which Compose backs with the named volume `rubrics_data` (backend and worker share it). Set `RUBRIC_EDITING_ENABLED=false` to make rubrics read-only. Docker volume behaviour is unverified (no daemon in the build environment). On hosts without persistent disk, edits are lost on redeploy.
+
 ## 6. Switching to real transcription and evaluation
 Set in `.env`: `OPENAI_API_KEY=...`, `TRANSCRIPTION_PROVIDER=openai`, `EVALUATION_PROVIDER=openai`, then `docker compose up -d --force-recreate backend worker`. The OpenAI paths have **never been run** against the real API by the author; run `RUN_REAL_WHISPER=1 OPENAI_API_KEY=... pytest tests/test_openai_real.py` (generates a tone, costs a few cents) as a first check. Audio and transcripts are sent to OpenAI when these are enabled: tell candidates and check your legal obligations.
 

@@ -126,3 +126,19 @@ pytest tests/test_question_bank_api.py tests/test_migrations.py                 
 - No frontend screen for the question bank (Day 8 did not change the frontend).
 - A rubric changed on disk applies to answers evaluated afterwards; stored evaluations are not re-scored.
 - The `skill` filter matches the JSON text of `expected_skills` (portable between SQLite and PostgreSQL); it relies on the normalisation above.
+
+## 6. Rubric configuration UI (rubric-UI milestone)
+
+**Where.** Open `/#/setup` (link "Interview setup" in the dashboard header). Enter the manager token (`REPORT_ACCESS_TOKEN`); it is kept in memory only, sent as a Bearer header, and is lost on reload.
+
+**Rubrics tab.** Lists every rubric file (invalid files are listed as invalid). Opening one shows its YAML, criteria and weights. Actions: *Validate* (dry run, nothing stored), *Create from copy* (name + a valid rubric to start from), *Create rubric* / *Save changes*. Problems are listed one per line. If a save fails, the text you typed stays in the editor.
+
+**Interviews and questions tab.** Lists all interviews (including inactive), creates an interview on a valid rubric, adds questions (type, rubric criteria set, category, difficulty, expected skills, time limit) and activates/deactivates an interview. Activation needs at least one question and a valid rubric. An interview that already has sessions is locked against new questions.
+
+**Rules enforced by the server** (`app/services/rubrics/editor.py`, `app/services/rubric_service.py`): validation uses the real rubric loader, so the existing weight (sum = 1), scale and name rules apply unchanged; the `name` inside the YAML must equal the file name; names are lowercase letters, digits, `_`, `-` (max 64); max 256 KiB; create never overwrites (409); an update needs a strictly higher `version` (409); the previous file is archived to `<rubrics dir>/.history/`; writes are atomic. Scoring code is untouched: the platform still computes the weighted score from the YAML weights.
+
+**Endpoints (all manager-token protected).** `POST /api/question-bank/rubrics/validate`, `GET /rubrics/{name}`, `POST /rubrics` (201), `PUT /rubrics/{name}`, `GET /interviews`.
+
+**Settings.** `RUBRIC_EDITING_ENABLED` (default `true`). `false` makes saving return 403 while viewing and validating still work. Compose mounts a named volume `rubrics_data` at `/app/config/rubrics` (backend and worker) so edits survive restarts; this volume behaviour has not been run (no Docker daemon in the build environment).
+
+**Limitations.** One shared token, no per-user audit trail; editing a rubric used by interviews changes how later evaluations are scored (stored evaluations are not re-scored); no delete/rename of rubrics; questions cannot be edited or deleted; the page cannot restore archived versions (the files exist on the server).
