@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Difficulty, Interview, InterviewSession, InterviewType, Question, QuestionType
 from app.schemas.question_bank import (
-    MAX_QUESTIONS_PER_INTERVIEW, InterviewCreate, InterviewDetail, InterviewSummary, QuestionBankItem, QuestionBankPage,
+    MAX_QUESTIONS_PER_INTERVIEW, InterviewCreate, InterviewDetail, ManagedInterviewSummary, QuestionBankItem, QuestionBankPage,
     QuestionCreate, RubricInfo, RubricUsage, normalise_category, normalise_skill_filter,
 )
 from app.services.rubrics.catalog import describe_rubric, resolve_rubric_key, validate_rubrics_dir
@@ -197,13 +197,13 @@ def list_questions(
 
 
 # ---------------------------------------------------------------- manager views added with the rubric editor
-def list_interviews(db: Session) -> list[InterviewSummary]:
+def list_interviews(db: Session) -> list[ManagedInterviewSummary]:
     """Every interview template with its question and session counts (the candidate API lists active ones only)."""
     question_counts = dict(db.execute(sa.select(Question.interview_id, sa.func.count(Question.id)).group_by(Question.interview_id)).all())
     session_counts = dict(db.execute(sa.select(InterviewSession.interview_id, sa.func.count(InterviewSession.id)).group_by(InterviewSession.interview_id)).all())
     interviews = db.scalars(sa.select(Interview).order_by(Interview.title, Interview.id)).all()
     return [
-        InterviewSummary(
+        ManagedInterviewSummary(
             id=i.id, title=i.title, description=i.description, interview_type=getattr(i.interview_type, "value", i.interview_type),
             rubric_name=i.rubric_name, total_time_limit_seconds=i.total_time_limit_seconds, is_active=i.is_active,
             question_count=question_counts.get(i.id, 0), session_count=session_counts.get(i.id, 0),
