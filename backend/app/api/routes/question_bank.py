@@ -7,7 +7,7 @@ still shows candidates neither rubric details nor the new question metadata.
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.routes.reports import require_report_access
@@ -15,10 +15,13 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.schemas.health import ErrorResponse
 from app.schemas.question_bank import (
-    ActivationRequest, DifficultyName, InterviewCreate, InterviewDetail, QuestionBankItem, QuestionBankPage, QuestionCreate,
-    QuestionTypeName, RubricInfo,
+    ActivationRequest, DifficultyName, InterviewCreate, InterviewDetail, InterviewSummary, QuestionBankItem, QuestionBankPage,
+    QuestionCreate, QuestionTypeName, RubricCreateRequest, RubricInfo, RubricSource, RubricUpdateRequest, RubricValidateRequest,
+    RubricValidation,
 )
 from app.services import question_bank as service
+from app.services import rubric_service
+from app.services.rubric_service import RubricServiceError
 
 router = APIRouter(
     prefix="/api/question-bank", tags=["question-bank"], dependencies=[Depends(require_report_access)],
@@ -30,6 +33,54 @@ router = APIRouter(
 def list_rubrics(settings: Settings = Depends(get_settings)):
     """Rubric files with their keys, criteria names and weights (no prompt examples). Invalid files are listed as invalid."""
     return service.list_rubrics(settings.rubrics_path)
+
+
+def _raise(error: RubricServiceError) -> None:
+    raise HTTPException(status_code=error.status, detail=error.detail)
+
+
+@router.post("/rubrics/validate", response_model=RubricValidation)
+def validate_rubric(payload: RubricValidateRequest):
+    """Dry-run validation of YAML text with the real rubric loader rules. Nothing is stored. Always 200: see `valid`/`problems`."""
+    return rubric_service.validate_rubric_source(payload.source, payload.expected_name)
+
+
+@router.get("/rubrics/{name}", response_model=RubricSource, responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}})
+def get_rubric(name: str, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    """One rubric's YAML text, its criteria and weights, and how many interviews/sessions use it. Broken files can still be opened."""
+    try:
+        return rubric_service.get_rubric_source(name, settings.rubrics_path, settings.rubric_editing_enabled, service.rubric_usage(db, name))
+    except RubricServiceError as error:
+        _raise(error)
+
+
+@router.post("/rubrics", response_model=RubricSource, status_code=201,
+             responses={403: {"model": ErrorResponse}, 409: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 503: {"model": ErrorResponse}})
+def create_rubric(payload: RubricCreateRequest, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    """Save a NEW rubric file. Refuses to overwrite and refuses invalid rubrics."""
+    try:
+        return rubric_service.save_rubric_source(payload.name, payload.source, settings.rubrics_path, create=True,
+                                                 editing_enabled=settings.rubric_editing_enabled, usage=service.rubric_usage(db, payload.name))
+    except RubricServiceError as error:
+        _raise(error)
+
+
+@router.put("/rubrics/{name}", response_model=RubricSource,
+            responses={403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}, 409: {"model": ErrorResponse},
+                       422: {"model": ErrorResponse}, 503: {"model": ErrorResponse}})
+def update_rubric(name: str, payload: RubricUpdateRequest, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    """Replace an existing rubric. `version` must be higher than the saved one; the old file is archived in .history/."""
+    try:
+        return rubric_service.save_rubric_source(name, payload.source, settings.rubrics_path, create=False,
+                                                 editing_enabled=settings.rubric_editing_enabled, usage=service.rubric_usage(db, name))
+    except RubricServiceError as error:
+        _raise(error)
+
+
+@router.get("/interviews", response_model=list[InterviewSummary])
+def list_interviews(db: Session = Depends(get_db)):
+    """All interview templates (active and inactive) with question and session counts."""
+    return service.list_interviews(db)
 
 
 @router.post("/interviews", response_model=InterviewDetail, status_code=201,
